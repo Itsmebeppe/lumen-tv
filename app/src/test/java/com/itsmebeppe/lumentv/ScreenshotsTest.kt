@@ -46,6 +46,7 @@ class ScreenshotsTest {
             orientation = ScreenOrientation.LANDSCAPE,
         ),
         showSystemUi = false,
+        useDeviceResolution = true,
     )
 
     private val blender = Channel("catalog", "blender", "Blender Studio")
