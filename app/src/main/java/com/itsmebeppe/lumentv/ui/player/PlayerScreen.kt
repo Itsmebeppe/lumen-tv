@@ -235,7 +235,7 @@ private fun seekStep(repeatCount: Int): Long =
     (PlayerViewModel.SEEK_MS * (1 + repeatCount / 4)).coerceAtMost(60_000L)
 
 @Composable
-private fun ControlsOverlay(
+internal fun ControlsOverlay(
     title: String,
     subtitle: String?,
     isPlaying: Boolean,
@@ -332,7 +332,7 @@ private fun SeekBar(position: Long, duration: Long, buffered: Long, onSeek: (Lon
 }
 
 @Composable
-private fun TrackMenuPanel(type: TrackMenuType, menus: TrackMenus, onSelect: (String) -> Unit) {
+internal fun TrackMenuPanel(type: TrackMenuType, menus: TrackMenus, onSelect: (String) -> Unit) {
     val options = when (type) {
         TrackMenuType.QUALITY -> menus.quality
         TrackMenuType.SUBTITLES -> menus.subtitles

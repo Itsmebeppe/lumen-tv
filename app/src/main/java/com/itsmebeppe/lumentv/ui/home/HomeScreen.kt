@@ -66,7 +66,7 @@ fun HomeScreen(navigator: Navigator) {
 }
 
 @Composable
-private fun HomeContentView(content: HomeContent, onOpen: (Video) -> Unit, onPlay: (Video) -> Unit) {
+internal fun HomeContentView(content: HomeContent, onOpen: (Video) -> Unit, onPlay: (Video) -> Unit) {
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
 

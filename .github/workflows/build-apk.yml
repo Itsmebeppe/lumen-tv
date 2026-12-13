@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,7 +19,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Compiler l'APK debug
         run: ./gradlew assembleDebug --stacktrace
+      - name: Captures d'écran (Paparazzi)
+        continue-on-error: true
+        run: ./gradlew recordPaparazziDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: lumen-tv-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publier dans la release « latest »
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk lumen-tv-debug.apk
+          gh release delete latest --yes --cleanup-tag || true
+          FILES="lumen-tv-debug.apk"
+          if ls app/src/test/snapshots/images/*.png >/dev/null 2>&1; then FILES="$FILES app/src/test/snapshots/images/*.png"; fi
+          gh release create latest $FILES --title "Lumen TV (dernière compilation)" --notes "APK debug compilé automatiquement depuis ${GITHUB_SHA::7}." --prerelease
