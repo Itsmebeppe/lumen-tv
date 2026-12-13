@@ -26,12 +26,12 @@ Sources vidéo autorisées : **PeerTube** (API publique, instance au choix) et u
 
 ### Option B : ligne de commande
 ```bash
-# Nécessite JDK 17+ et la variable ANDROID_HOME (ou un fichier local.properties avec sdk.dir=...)
+# Nécessite JDK 21+ et la variable ANDROID_HOME (ou un fichier local.properties avec sdk.dir=...)
 ./gradlew assembleDebug          # Windows : gradlew.bat assembleDebug
 ```
 
 ### Option C : GitHub Actions (sans rien installer)
-Pousse ce dossier dans un dépôt GitHub : le workflow `.github/workflows/build-apk.yml` compile l'APK
+Chaque push sur `main` compile l'APK via `.github/workflows/build-apk.yml`
 et le publie dans l'onglet *Actions* (artefact `lumen-tv-debug-apk`).
 
 ### Version release
