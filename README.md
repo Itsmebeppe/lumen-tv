@@ -8,7 +8,7 @@ Sources vidéo autorisées : **PeerTube** (API publique, instance au choix) et u
 
 ## Fonctionnalités
 
-- Accueil : bandeau « À la une », Reprendre la lecture, Tendances, Recommandées, Dernières vidéos, rangées du catalogue.
+- Accueil : bandeau « À la une », Continuer à regarder, Tendances, Recommandées, Dernières vidéos, rangées du catalogue.
 - Barre latérale : Accueil, Recherche, Abonnements, Bibliothèque, Historique, Favoris, Réglages.
 - Recherche : clavier Android TV, recherche vocale, suggestions en direct et recherches récentes, résultats paginés.
 - Page vidéo : Lecture / Reprendre / Recommencer, Favori, S'abonner, Voir la chaîne.

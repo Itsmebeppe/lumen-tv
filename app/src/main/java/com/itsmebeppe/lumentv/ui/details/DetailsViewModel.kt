@@ -20,6 +20,9 @@ data class DetailsContent(
     val isFavorite: Boolean,
     val isSubscribed: Boolean,
     val resume: WatchEntry?,
+    /** Autres vidéos de la même chaîne (« Plus de … »). */
+    val related: List<Video> = emptyList(),
+    val progress: Map<String, Float> = emptyMap(),
 )
 
 class DetailsViewModel(
@@ -30,9 +33,10 @@ class DetailsViewModel(
 ) : ViewModel() {
 
     private val video = MutableStateFlow<UiState<Video>>(UiState.Loading)
+    private val related = MutableStateFlow<List<Video>>(emptyList())
 
     val state: StateFlow<UiState<DetailsContent>> =
-        combine(video, library.favorites, library.subscriptions, library.history) { v, favs, subs, history ->
+        combine(video, library.favorites, library.subscriptions, library.history, related) { v, favs, subs, history, rel ->
             when (v) {
                 is UiState.Success -> {
                     val key = v.data.key
@@ -42,6 +46,8 @@ class DetailsViewModel(
                             isFavorite = favs.any { it.key == key },
                             isSubscribed = v.data.channel?.let { c -> subs.any { it.key == c.key } } ?: false,
                             resume = history.firstOrNull { it.video.key == key }?.takeIf { it.isResumable },
+                            related = rel.filter { it.key != key }.take(20),
+                            progress = history.associate { it.video.key to it.progress },
                         )
                     )
                 }
@@ -56,8 +62,12 @@ class DetailsViewModel(
     fun load() {
         viewModelScope.launch {
             video.value = UiState.Loading
-            video.value = runCatching { repo.video(sourceId, videoId) }
-                .fold({ UiState.Success(it) }, { UiState.Error(it.toUserMessage()) })
+            val result = runCatching { repo.video(sourceId, videoId) }
+            video.value = result.fold({ UiState.Success(it) }, { UiState.Error(it.toUserMessage()) })
+            // Facultatif : si la chaîne ne répond pas, la page reste utilisable sans cette rangée.
+            result.getOrNull()?.channel?.let { ch ->
+                related.value = runCatching { repo.channel(ch.sourceId, ch.id).videos }.getOrDefault(emptyList())
+            }
         }
     }
 

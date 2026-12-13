@@ -23,7 +23,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -63,18 +66,19 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
-import androidx.tv.material3.Button
 import androidx.tv.material3.Icon
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
+import com.itsmebeppe.lumentv.core.model.Video
 import com.itsmebeppe.lumentv.player.PlayerUiState
 import com.itsmebeppe.lumentv.player.PlayerViewModel
 import com.itsmebeppe.lumentv.player.TrackMenuType
 import com.itsmebeppe.lumentv.player.TrackMenus
 import com.itsmebeppe.lumentv.ui.components.ErrorState
 import com.itsmebeppe.lumentv.ui.components.LumenIcons
+import com.itsmebeppe.lumentv.ui.components.PillButton
+import com.itsmebeppe.lumentv.ui.components.VideoCard
 import com.itsmebeppe.lumentv.ui.components.Spinner
 import com.itsmebeppe.lumentv.ui.components.formatMs
 import com.itsmebeppe.lumentv.ui.navigation.appViewModel
@@ -86,12 +90,13 @@ private const val HIDE_CONTROLS_MS = 4_000L
 
 @OptIn(UnstableApi::class)
 @Composable
-fun PlayerScreen(sourceId: String, videoId: String, onExit: () -> Unit) {
+fun PlayerScreen(sourceId: String, videoId: String, onExit: () -> Unit, onPlayVideo: (Video) -> Unit = {}) {
     val vm = appViewModel {
         PlayerViewModel(it.context, sourceId, videoId, it.okHttp, it.videos, it.library, it.settings)
     }
     val state by vm.state.collectAsStateWithLifecycle()
     val menus by vm.menus.collectAsStateWithLifecycle()
+    val upNext by vm.upNext.collectAsStateWithLifecycle()
     val player = vm.player
 
     var controlsVisible by remember { mutableStateOf(true) }
@@ -201,6 +206,7 @@ fun PlayerScreen(sourceId: String, videoId: String, onExit: () -> Unit) {
                     ControlsOverlay(
                         title = s.video.title,
                         subtitle = s.video.channel?.name,
+                        description = s.video.description,
                         isPlaying = isPlaying,
                         position = position,
                         duration = duration,
@@ -210,6 +216,8 @@ fun PlayerScreen(sourceId: String, videoId: String, onExit: () -> Unit) {
                         onTogglePlay = vm::togglePlay,
                         onSeek = { vm.seekBy(it) },
                         onOpenMenu = { menu = it },
+                        upNext = upNext,
+                        onPlayVideo = onPlayVideo,
                     )
                 }
                 AnimatedVisibility(
@@ -247,47 +255,78 @@ internal fun ControlsOverlay(
     onTogglePlay: () -> Unit,
     onSeek: (Long) -> Unit,
     onOpenMenu: (TrackMenuType) -> Unit,
+    description: String? = null,
+    upNext: List<Video> = emptyList(),
+    onPlayVideo: (Video) -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.55f), 0.25f to Color.Transparent, 0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))
+                Brush.verticalGradient(
+                    0f to Color(0xD9120E1C), 0.3f to Color.Transparent, 0.45f to Color.Transparent,
+                    0.75f to Color(0xCC15111F), 1f to Color(0xF215111F),
+                )
             )
         )
-        Column(Modifier.align(Alignment.TopStart).padding(horizontal = LumenDimens.SafeHorizontal, vertical = LumenDimens.SafeVertical)) {
+        Column(
+            Modifier.align(Alignment.TopStart).fillMaxWidth(0.62f)
+                .padding(horizontal = LumenDimens.SafeHorizontal, vertical = LumenDimens.SafeVertical),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(title, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = LumenColors.TextSecondary) }
+            subtitle?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = LumenColors.AccentSoft) }
+            description?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = LumenColors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                .padding(horizontal = LumenDimens.SafeHorizontal, vertical = LumenDimens.SafeVertical),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = LumenDimens.SafeVertical),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            SeekBar(position, duration, buffered, onSeek)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onTogglePlay, modifier = Modifier.focusRequester(playFocus)) {
-                    Icon(if (isPlaying) LumenIcons.Pause else Icons.Filled.PlayArrow, contentDescription = if (isPlaying) "Pause" else "Lecture")
-                }
-                OutlinedButton(onClick = { onSeek(-PlayerViewModel.SEEK_MS) }) {
-                    Icon(LumenIcons.Replay10, null); Text(" 10 s")
-                }
-                OutlinedButton(onClick = { onSeek(PlayerViewModel.SEEK_MS) }) {
-                    Text("10 s "); Icon(LumenIcons.Forward10, null)
-                }
-                Text(
-                    "${formatMs(position)} / ${formatMs(duration)}",
-                    style = MaterialTheme.typography.titleSmall, color = LumenColors.TextSecondary,
-                    modifier = Modifier.padding(horizontal = 12.dp),
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = LumenDimens.SafeHorizontal),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(formatMs(position), style = MaterialTheme.typography.labelMedium, color = Color.White)
+                Box(Modifier.weight(1f)) { SeekBar(position, duration, buffered, onSeek) }
+                Text(formatMs(duration), style = MaterialTheme.typography.labelMedium, color = LumenColors.TextSecondary)
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = LumenDimens.SafeHorizontal),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PillButton(
+                    text = null, onClick = onTogglePlay, primary = true,
+                    icon = if (isPlaying) LumenIcons.Pause else Icons.Filled.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Lecture",
+                    modifier = Modifier.focusRequester(playFocus),
                 )
+                PillButton("10 s", onClick = { onSeek(-PlayerViewModel.SEEK_MS) }, icon = LumenIcons.Replay10)
+                PillButton("10 s", onClick = { onSeek(PlayerViewModel.SEEK_MS) }, icon = LumenIcons.Forward10)
                 Spacer(Modifier.weight(1f))
-                if (menus.quality.size > 1) OutlinedButton(onClick = { onOpenMenu(TrackMenuType.QUALITY) }) {
-                    Text("Qualité · " + (menus.quality.firstOrNull { it.selected }?.label ?: "Auto"))
-                }
-                if (menus.subtitles.size > 1) OutlinedButton(onClick = { onOpenMenu(TrackMenuType.SUBTITLES) }) {
-                    Text("Sous-titres")
-                }
-                if (menus.audio.size > 1) OutlinedButton(onClick = { onOpenMenu(TrackMenuType.AUDIO) }) {
-                    Text("Audio")
+                if (menus.quality.size > 1) PillButton(
+                    "Qualité · " + (menus.quality.firstOrNull { it.selected }?.label ?: "Auto"),
+                    onClick = { onOpenMenu(TrackMenuType.QUALITY) },
+                )
+                if (menus.subtitles.size > 1) PillButton("Sous-titres", onClick = { onOpenMenu(TrackMenuType.SUBTITLES) })
+                if (menus.audio.size > 1) PillButton("Audio", onClick = { onOpenMenu(TrackMenuType.AUDIO) })
+            }
+            if (upNext.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "À suivre", style = MaterialTheme.typography.titleSmall, color = Color.White,
+                        modifier = Modifier.padding(horizontal = LumenDimens.SafeHorizontal),
+                    )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = LumenDimens.SafeHorizontal, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        items(upNext, key = { it.key }) { video ->
+                            VideoCard(video = video, onClick = { onPlayVideo(video) }, width = 176.dp)
+                        }
+                    }
                 }
             }
         }

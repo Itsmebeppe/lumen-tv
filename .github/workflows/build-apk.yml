@@ -22,6 +22,18 @@ jobs:
       - name: Captures d'écran (Paparazzi)
         continue-on-error: true
         run: ./gradlew recordPaparazziDebug --stacktrace
+      - name: Enregistrer les captures sur la branche (hors main)
+        if: github.ref != 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          if ls app/src/test/snapshots/images/*.png >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app/src/test/snapshots/images
+            if ! git diff --cached --quiet; then
+              git commit -m "Captures d'écran Paparazzi mises à jour [skip ci]"
+              git push origin HEAD:${GITHUB_REF_NAME}
+            fi
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: lumen-tv-debug-apk

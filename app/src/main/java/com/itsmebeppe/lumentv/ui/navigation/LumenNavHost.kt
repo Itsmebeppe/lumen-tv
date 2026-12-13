@@ -50,6 +50,10 @@ class Navigator(private val nav: NavHostController) {
         launchSingleTop = true
         restoreState = true
     }
+    /** Enchaîne sur une autre vidéo sans empiler les lecteurs. */
+    fun replacePlayer(sourceId: String, videoId: String) = nav.navigate(Routes.player(sourceId, videoId)) {
+        popUpTo(Routes.PLAYER) { inclusive = true }
+    }
     fun back() = nav.popBackStack()
 }
 
@@ -81,7 +85,11 @@ fun LumenNavHost() {
             ChannelScreen(entry.arg("sourceId"), entry.arg("channelId"), navigator)
         }
         composable(Routes.PLAYER) { entry ->
-            PlayerScreen(entry.arg("sourceId"), entry.arg("videoId"), onExit = { navigator.back() })
+            PlayerScreen(
+                entry.arg("sourceId"), entry.arg("videoId"),
+                onExit = { navigator.back() },
+                onPlayVideo = { navigator.replacePlayer(it.sourceId, it.id) },
+            )
         }
     }
 }
@@ -106,7 +114,7 @@ fun DrawerScaffold(selectedRoute: String, onSelect: (String) -> Unit, content: @
             Column(
                 Modifier
                     .fillMaxHeight()
-                    .background(Brush.horizontalGradient(listOf(Color(0xF20B0B0F), Color(0xCC0B0B0F))))
+                    .background(Brush.horizontalGradient(listOf(Color(0xF215111F), Color(0xD91C162B))))
                     .padding(horizontal = 12.dp, vertical = 24.dp)
                     .selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -127,6 +135,6 @@ fun DrawerScaffold(selectedRoute: String, onSelect: (String) -> Unit, content: @
             }
         },
     ) {
-        Box(Modifier.fillMaxSize().background(LumenColors.Background)) { content() }
+        Box(Modifier.fillMaxSize().background(LumenColors.Backdrop)) { content() }
     }
 }
