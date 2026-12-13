@@ -1,0 +1,68 @@
+{
+  "name": "Démos libres",
+  "channels": [
+    { "id": "blender", "name": "Blender Studio (films libres CC BY)" },
+    { "id": "streams", "name": "Flux de démonstration" }
+  ],
+  "shelves": [
+    { "id": "uhd", "title": "Démos 4K", "videoIds": ["tos-uhd-hevc", "tos-uhd-vp9"] },
+    { "id": "open-movies", "title": "Films libres", "videoIds": ["tos-hd", "bbb-hls", "sintel-hls"] },
+    { "id": "tracks", "title": "Test sous-titres et pistes audio", "videoIds": ["bipbop-adv", "sintel-hls"] }
+  ],
+  "videos": [
+    {
+      "id": "tos-uhd-hevc",
+      "title": "Tears of Steel – 4K HEVC",
+      "description": "Court-métrage libre de la Blender Foundation (CC BY 3.0). Flux DASH adaptatif jusqu'en 4K, codec HEVC.",
+      "durationSec": 734,
+      "channelId": "blender",
+      "streamUrl": "https://storage.googleapis.com/wvmedia/clear/hevc/tears/tears_uhd.mpd",
+      "type": "DASH"
+    },
+    {
+      "id": "tos-uhd-vp9",
+      "title": "Tears of Steel – 4K VP9",
+      "description": "Même film, flux DASH 4K encodé en VP9.",
+      "durationSec": 734,
+      "channelId": "blender",
+      "streamUrl": "https://storage.googleapis.com/wvmedia/clear/vp9/tears/tears_uhd.mpd",
+      "type": "DASH"
+    },
+    {
+      "id": "tos-hd",
+      "title": "Tears of Steel – HD",
+      "description": "Flux DASH H.264 multi-qualités, idéal pour tester le choix de résolution.",
+      "durationSec": 734,
+      "channelId": "blender",
+      "streamUrl": "https://storage.googleapis.com/wvmedia/clear/h264/tears/tears.mpd",
+      "type": "DASH"
+    },
+    {
+      "id": "bbb-hls",
+      "title": "Big Buck Bunny",
+      "description": "Court-métrage d'animation libre de la Blender Foundation (CC BY 3.0), en HLS.",
+      "durationSec": 596,
+      "channelId": "blender",
+      "streamUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "type": "HLS"
+    },
+    {
+      "id": "sintel-hls",
+      "title": "Sintel",
+      "description": "Court-métrage libre de la Blender Foundation (CC BY 3.0), HLS avec plusieurs pistes audio et sous-titres.",
+      "durationSec": 888,
+      "channelId": "blender",
+      "streamUrl": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8",
+      "type": "HLS"
+    },
+    {
+      "id": "bipbop-adv",
+      "title": "Bip-bop avancé (HLS fMP4)",
+      "description": "Flux d'exemple public d'Apple : plusieurs qualités, pistes audio et sous-titres WebVTT.",
+      "durationSec": 1800,
+      "channelId": "streams",
+      "streamUrl": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+      "type": "HLS"
+    }
+  ]
+}
