@@ -68,7 +68,7 @@ fun LibraryScreen(navigator: Navigator) {
     ) {
         item { ScreenTitle("Bibliothèque", Modifier.padding(horizontal = LumenDimens.SafeHorizontal)) }
         if (resume.isNotEmpty()) item("resume") {
-            Shelf("Reprendre la lecture", resume, onVideoClick = { navigator.play(it.sourceId, it.id) }, progressFor = { progress[it.key] })
+            Shelf("Continuer à regarder", resume, onVideoClick = { navigator.play(it.sourceId, it.id) }, progressFor = { progress[it.key] })
         }
         if (c.favorites.isNotEmpty()) item("favorites") {
             Shelf("Favoris", c.favorites.take(20), onVideoClick = { navigator.openVideo(it.sourceId, it.id) })

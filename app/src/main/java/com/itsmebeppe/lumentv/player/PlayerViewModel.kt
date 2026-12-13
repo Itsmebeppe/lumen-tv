@@ -78,6 +78,10 @@ class PlayerViewModel(
     private val _state = MutableStateFlow<PlayerUiState>(PlayerUiState.Loading)
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
 
+    private val _upNext = MutableStateFlow<List<Video>>(emptyList())
+    /** Vidéos proposées dans la bande « À suivre » (même chaîne). */
+    val upNext: StateFlow<List<Video>> = _upNext.asStateFlow()
+
     private val _menus = MutableStateFlow(TrackMenus())
     val menus: StateFlow<TrackMenus> = _menus.asStateFlow()
 
@@ -148,6 +152,17 @@ class PlayerViewModel(
             player.prepare()
             player.playWhenReady = true
             _state.value = PlayerUiState.Ready(playback.video)
+            loadUpNext(playback.video)
+        }
+    }
+
+    private fun loadUpNext(video: Video) {
+        val channel = video.channel ?: return
+        viewModelScope.launch {
+            _upNext.value = runCatching { repo.channel(channel.sourceId, channel.id).videos }
+                .getOrDefault(emptyList())
+                .filter { it.key != video.key }
+                .take(15)
         }
     }
 

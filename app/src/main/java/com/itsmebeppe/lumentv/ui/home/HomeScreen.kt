@@ -1,11 +1,13 @@
 package com.itsmebeppe.lumentv.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
@@ -22,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -29,24 +33,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Button
-import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
 import com.itsmebeppe.lumentv.core.model.Video
 import com.itsmebeppe.lumentv.core.result.UiState
 import com.itsmebeppe.lumentv.ui.components.EmptyState
 import com.itsmebeppe.lumentv.ui.components.ErrorState
 import com.itsmebeppe.lumentv.ui.components.LoadingShelves
+import com.itsmebeppe.lumentv.ui.components.PillButton
 import com.itsmebeppe.lumentv.ui.components.Shelf
 import com.itsmebeppe.lumentv.ui.components.Thumbnail
-import com.itsmebeppe.lumentv.ui.components.formatAgo
-import com.itsmebeppe.lumentv.ui.components.formatDuration
+import com.itsmebeppe.lumentv.ui.components.TopBar
+import com.itsmebeppe.lumentv.ui.components.videoMeta
 import com.itsmebeppe.lumentv.ui.navigation.Navigator
 import com.itsmebeppe.lumentv.ui.navigation.appViewModel
 import com.itsmebeppe.lumentv.ui.theme.LumenColors
 import com.itsmebeppe.lumentv.ui.theme.LumenDimens
+import java.time.LocalDateTime
 
 @Composable
 fun HomeScreen(navigator: Navigator) {
@@ -66,15 +69,21 @@ fun HomeScreen(navigator: Navigator) {
 }
 
 @Composable
-internal fun HomeContentView(content: HomeContent, onOpen: (Video) -> Unit, onPlay: (Video) -> Unit) {
+internal fun HomeContentView(
+    content: HomeContent,
+    onOpen: (Video) -> Unit,
+    onPlay: (Video) -> Unit,
+    fixedTime: LocalDateTime? = null,
+) {
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(36.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
+        item(key = "top") { TopBar(title = "Lumen TV", fixedTime = fixedTime) }
         content.featured?.let { featured ->
             item(key = "featured") {
                 FeaturedBanner(featured, onPlay = { onPlay(featured) }, onDetails = { onOpen(featured) }, playFocus = firstFocus)
@@ -84,50 +93,50 @@ internal fun HomeContentView(content: HomeContent, onOpen: (Video) -> Unit, onPl
             Shelf(
                 title = shelf.title,
                 videos = shelf.videos,
-                // « Reprendre la lecture » lance directement le lecteur.
+                // « Continuer à regarder » lance directement le lecteur.
                 onVideoClick = if (shelf.id == "resume") onPlay else onOpen,
                 progressFor = { content.progress[it.key] },
-                modifier = if (content.featured == null && shelf == content.shelves.first()) Modifier.padding(top = LumenDimens.SafeVertical) else Modifier,
             )
         }
     }
 }
 
-/** Bandeau vedette 16:9 avec image en fond et dégradé. */
+/** Bandeau « À la une » : grande carte arrondie, image à droite fondue dans le violet. */
 @Composable
 private fun FeaturedBanner(video: Video, onPlay: () -> Unit, onDetails: () -> Unit, playFocus: FocusRequester) {
-    Box(Modifier.fillMaxWidth().height(420.dp)) {
-        Thumbnail(video, Modifier.fillMaxSize())
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        Modifier
+            .padding(horizontal = LumenDimens.SafeHorizontal)
+            .fillMaxWidth()
+            .height(250.dp)
+            .clip(shape)
+            .background(LumenColors.Surface)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+    ) {
+        Thumbnail(video, Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.68f), showTitle = false)
         Box(
             Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(listOf(LumenColors.Background, LumenColors.Background.copy(alpha = 0.7f), Color.Transparent))
-            )
-        )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, LumenColors.Background))
+                Brush.horizontalGradient(
+                    0f to LumenColors.Surface, 0.34f to LumenColors.Surface, 0.6f to LumenColors.Surface.copy(alpha = 0.55f),
+                    1f to Color.Transparent,
+                )
             )
         )
         Column(
-            Modifier.align(Alignment.BottomStart).padding(start = LumenDimens.SafeHorizontal, bottom = 24.dp).widthIn(max = 640.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.align(Alignment.CenterStart).padding(start = 32.dp, end = 24.dp).widthIn(max = 520.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("À la une", style = MaterialTheme.typography.labelLarge, color = LumenColors.Accent)
+            Text("À LA UNE", style = MaterialTheme.typography.labelSmall, color = LumenColors.AccentSoft)
             Text(
                 video.title, style = MaterialTheme.typography.displaySmall, color = Color.White,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
-            val meta = listOfNotNull(video.channel?.name, formatAgo(video.publishedAt), formatDuration(video.durationSec).ifEmpty { null })
-            Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = LumenColors.TextSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
-                Button(onClick = onPlay, modifier = Modifier.focusRequester(playFocus)) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    Text("  Lecture")
-                }
-                OutlinedButton(onClick = onDetails) {
-                    Icon(Icons.Filled.Info, contentDescription = null)
-                    Text("  Détails")
-                }
+            val meta = videoMeta(video)
+            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodyMedium, color = LumenColors.TextSecondary)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
+                PillButton("Lecture", onClick = onPlay, icon = Icons.Filled.PlayArrow, primary = true, modifier = Modifier.focusRequester(playFocus))
+                PillButton("Détails", onClick = onDetails, icon = Icons.Filled.Info)
             }
         }
     }

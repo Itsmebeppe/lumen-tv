@@ -37,3 +37,19 @@ fun formatAgo(iso: String?): String? {
         }
     }.getOrNull()
 }
+
+/** Durée lisible pour les cartes : « 12 min », « 1 h 35 ». */
+fun formatRuntime(seconds: Long): String? {
+    if (seconds <= 0) return null
+    val totalMin = (seconds + 30) / 60
+    val h = totalMin / 60
+    val m = totalMin % 60
+    return when {
+        h == 0L -> "${totalMin.coerceAtLeast(1)} min"
+        m == 0L -> "$h h"
+        else -> String.format(Locale.FRANCE, "%d h %02d", h, m)
+    }
+}
+
+/** Année de publication (« 2026 ») à partir d'une date ISO-8601. */
+fun formatYear(iso: String?): String? = iso?.takeIf { it.length >= 4 }?.take(4)?.takeIf { y -> y.all { it.isDigit() } }

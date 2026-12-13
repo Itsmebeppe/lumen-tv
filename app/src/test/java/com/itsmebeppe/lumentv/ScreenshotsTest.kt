@@ -19,13 +19,18 @@ import com.itsmebeppe.lumentv.player.TrackOption
 import com.itsmebeppe.lumentv.ui.components.ScreenTitle
 import com.itsmebeppe.lumentv.ui.components.VideoGrid
 import com.itsmebeppe.lumentv.ui.components.fullWidthItem
+import com.itsmebeppe.lumentv.ui.details.DetailsContent
+import com.itsmebeppe.lumentv.ui.details.DetailsContentView
 import com.itsmebeppe.lumentv.ui.home.HomeContent
+import com.itsmebeppe.lumentv.ui.details.DetailsContent
+import com.itsmebeppe.lumentv.ui.details.DetailsContentView
 import com.itsmebeppe.lumentv.ui.home.HomeContentView
 import com.itsmebeppe.lumentv.ui.navigation.DrawerScaffold
 import com.itsmebeppe.lumentv.ui.navigation.Routes
 import com.itsmebeppe.lumentv.ui.player.ControlsOverlay
 import com.itsmebeppe.lumentv.ui.player.TrackMenuPanel
 import com.itsmebeppe.lumentv.ui.theme.LumenTheme
+import java.time.LocalDateTime
 import org.junit.Rule
 import org.junit.Test
 
@@ -52,11 +57,14 @@ class ScreenshotsTest {
     private val blender = Channel("catalog", "blender", "Blender Studio")
     private val frama = Channel("peertube", "framasoft@framatube.org", "Framasoft")
 
-    private fun v(id: String, title: String, d: Long, ch: Channel = blender, views: Long? = null) =
-        Video(ch.sourceId, id, title, null, d, ch, views, "2026-11-28T10:00:00Z")
+    /** Horloge figée pour des captures reproductibles. */
+    private val now = LocalDateTime.of(2026, 12, 13, 21, 45)
+
+    private fun v(id: String, title: String, d: Long, ch: Channel = blender, views: Long? = null, desc: String? = null) =
+        Video(ch.sourceId, id, title, null, d, ch, views, "2026-11-28T10:00:00Z", desc)
 
     private val videos = listOf(
-        v("1", "Tears of Steel – 4K HEVC", 734),
+        v("1", "Tears of Steel – 4K HEVC", 734, desc = "Court-métrage libre de la Blender Foundation (CC BY 3.0). Flux DASH adaptatif jusqu'en 4K, codec HEVC."),
         v("2", "Big Buck Bunny", 596),
         v("3", "Sintel", 888),
         v("4", "Découvrir PeerTube en 5 minutes", 312, frama, 15400),
@@ -74,15 +82,36 @@ class ScreenshotsTest {
                     content = HomeContent(
                         featured = videos[0],
                         shelves = listOf(
-                            VideoShelf("resume", "Reprendre la lecture", listOf(videos[2], videos[4])),
+                            VideoShelf("resume", "Continuer à regarder", listOf(videos[2], videos[4], videos[6])),
                             VideoShelf("pt-trending", "Tendances", videos.shuffled(java.util.Random(1))),
                             VideoShelf("pt-latest", "Dernières vidéos", videos.reversed()),
                         ),
-                        progress = mapOf(videos[2].key to 0.42f, videos[4].key to 0.7f),
+                        progress = mapOf(
+                            videos[2].key to 0.42f, videos[4].key to 0.7f, videos[6].key to 0.15f,
+                            videos[1].key to 1f, videos[7].key to 0.98f,
+                        ),
                     ),
-                    onOpen = {}, onPlay = {},
+                    onOpen = {}, onPlay = {}, fixedTime = now,
                 )
             }
+        }
+    }
+
+    @Test
+    fun details() = paparazzi.snapshot {
+        LumenTheme {
+            DetailsContentView(
+                content = DetailsContent(
+                    video = videos[0],
+                    isFavorite = true,
+                    isSubscribed = false,
+                    resume = null,
+                    related = listOf(videos[1], videos[2], videos[5], videos[7]),
+                    progress = mapOf(videos[1].key to 1f, videos[2].key to 0.4f),
+                ),
+                onPlay = {}, onRestart = {}, onToggleFavorite = {}, onToggleSubscription = {},
+                onOpenChannel = {}, onOpenVideo = {}, fixedTime = now,
+            )
         }
     }
 
@@ -104,6 +133,8 @@ class ScreenshotsTest {
         LumenTheme {
             ControlsOverlay(
                 title = "Tears of Steel – 4K HEVC", subtitle = "Blender Studio",
+                description = videos[0].description,
+                upNext = listOf(videos[1], videos[2], videos[5], videos[7], videos[3]),
                 isPlaying = true, position = 263_000, duration = 734_000, buffered = 340_000,
                 menus = sampleMenus(), playFocus = remember { FocusRequester() },
                 onTogglePlay = {}, onSeek = {}, onOpenMenu = {},

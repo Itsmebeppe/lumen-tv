@@ -39,14 +39,14 @@ class HomeViewModel(
         val resume = history.filter { it.isResumable }.map { it.video }.take(20)
         when (r) {
             is UiState.Success -> {
-                val resumeShelf = if (resume.isNotEmpty()) listOf(VideoShelf("resume", "Reprendre la lecture", resume)) else emptyList()
+                val resumeShelf = if (resume.isNotEmpty()) listOf(VideoShelf("resume", "Continuer à regarder", resume)) else emptyList()
                 val featured = r.data.firstOrNull { it.id == "pt-trending" }?.videos?.firstOrNull()
                     ?: r.data.firstOrNull()?.videos?.firstOrNull()
                 UiState.Success(HomeContent(featured, resumeShelf + r.data, progress))
             }
             is UiState.Error -> if (resume.isNotEmpty()) {
-                // Hors ligne : on garde au moins « Reprendre la lecture ».
-                UiState.Success(HomeContent(null, listOf(VideoShelf("resume", "Reprendre la lecture", resume)), progress))
+                // Hors ligne : on garde au moins « Continuer à regarder ».
+                UiState.Success(HomeContent(null, listOf(VideoShelf("resume", "Continuer à regarder", resume)), progress))
             } else r
             UiState.Empty -> UiState.Empty
             UiState.Loading -> UiState.Loading

@@ -8,11 +8,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.itsmebeppe.lumentv.core.model.Video
-import com.itsmebeppe.lumentv.ui.theme.LumenColors
 import com.itsmebeppe.lumentv.ui.theme.LumenDimens
 
 /** Rangée horizontale de vidéos avec titre. */
@@ -25,16 +25,16 @@ fun Shelf(
     progressFor: (Video) -> Float? = { null },
     onVideoLongClick: ((Video) -> Unit)? = null,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = LumenColors.TextPrimary,
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
             modifier = Modifier.padding(start = LumenDimens.SafeHorizontal),
         )
         LazyRow(
-            contentPadding = PaddingValues(horizontal = LumenDimens.SafeHorizontal, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            contentPadding = PaddingValues(horizontal = LumenDimens.SafeHorizontal, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             items(videos, key = { it.key }) { video ->
                 VideoCard(
