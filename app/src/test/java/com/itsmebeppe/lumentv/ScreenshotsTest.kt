@@ -22,8 +22,6 @@ import com.itsmebeppe.lumentv.ui.components.fullWidthItem
 import com.itsmebeppe.lumentv.ui.details.DetailsContent
 import com.itsmebeppe.lumentv.ui.details.DetailsContentView
 import com.itsmebeppe.lumentv.ui.home.HomeContent
-import com.itsmebeppe.lumentv.ui.details.DetailsContent
-import com.itsmebeppe.lumentv.ui.details.DetailsContentView
 import com.itsmebeppe.lumentv.ui.home.HomeContentView
 import com.itsmebeppe.lumentv.ui.navigation.DrawerScaffold
 import com.itsmebeppe.lumentv.ui.navigation.Routes
